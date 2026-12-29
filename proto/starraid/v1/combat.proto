@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package starraid.v1;
+
+option go_package = "github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1";
+option csharp_namespace = "Starraid.Protocol.V1";
+
+// Combat messages (see docs/protocol.md, docs/objects.md). The client sends only
+// intent (FireWeapon); the server is authoritative — it decides hit/damage/death
+// in the tick loop and reports the outcomes. Live health/shield ride the object
+// beacons (CombatStats in world.proto/self.proto); these events carry the
+// discrete transitions the beacon diff can't express (a hit landed; this object
+// blew up rather than merely leaving sensor range).
+
+// Intent to engage a target with a fitted weapon. slot names which weapon; it is
+// advisory for now (the single-turret loop fires every ready weapon at the
+// target). Repeat/cease is implicit: the server engages until the target leaves,
+// dies, or a CeaseFire-equivalent (Stop / a new target) arrives.
+message FireWeapon {
+  uint64 target_id = 1;
+  uint32 slot = 2;
+}
+
+// The object took a hit (drives the client damage flash). Live values arrive via
+// the CombatStats on the beacon; this only marks that a hit landed.
+message ObjectDamaged {
+  uint64 object_id = 1; // the object that was hit
+  uint64 source_id = 2; // the attacker, 0 = not seen
+}
+
+// The object was destroyed (drives the client explosion + node removal). An
+// ObjectLeave beacon follows as it drops from the perceived set.
+message ObjectDestroyed {
+  uint64 object_id = 1; // the object destroyed
+  uint64 source_id = 2; // the killer, 0 = not seen
+}

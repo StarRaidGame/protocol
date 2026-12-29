@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package starraid.v1;
+
+import "starraid/v1/common.proto";
+
+option go_package = "github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1";
+option csharp_namespace = "Starraid.Protocol.V1";
+
+// Object attribute readouts for the client's info/scan panel (see docs/objects.md,
+// docs/client.md). Two data paths, one shape:
+//   * The controlled object's COMPLETE attributes ride SelfInfo, pushed right after
+//     SelfAssign — we own it, so the server hands us everything.
+//   * A scanned contact's PARTIAL attributes ride ScanResult, gated by a coarse
+//     reveal level (the parked sensor-vs-jammer TBD, docs/objects.md). Only the
+//     fields the level permits are populated; the rest read as "unknown".
+// Live health/shield/power still ride the CombatStats on the Self/Object beacons —
+// the panel merges those live values over this (mostly static) attribute set.
+
+// WeaponInfo describes one fitted, derived turret (combat-resolution inputs).
+message WeaponInfo {
+  double damage = 1;
+  double range = 2;   // max engagement distance (world units)
+  double cooldown = 3; // seconds between shots
+  string ammo_item = 4; // cargo item consumed per shot ("" → none)
+  string name = 5;      // display name of the module ("Basic Turret")
+}
+
+// CargoInfo is one cargo stack: an item kind and its quantity.
+message CargoInfo {
+  string item = 1;
+  int64 quantity = 2;
+  string name = 3;       // display name ("Iron Ore")
+  int64 unit_mass = 4;   // per piece
+  int64 unit_volume = 5; // per piece
+}
+
+// ModuleEffect is one thing a module does, as a key and a number, so new module
+// kinds need no schema change. Keys: "power_output", "power_draw",
+// "shield_capacity", "shield_recharge", "thrust", "scanner", "jammer", "damage",
+// "range", "cooldown". Receivers must accept unknown keys.
+message ModuleEffect {
+  string key = 1;
+  double value = 2;
+}
+
+// ModuleInfo is one installed module and the slot it sits in.
+message ModuleInfo {
+  string type_key = 1;  // module_types.key
+  string name = 2;      // display name
+  string slot_kind = 3; // "internal" or "external"
+  uint32 slot_index = 4;
+  string size_class = 5;
+  int64 mass = 6;
+  bool running = 7; // false = shut down for lack of power (docs/power.md)
+  repeated ModuleEffect effects = 8;
+}
+
+// SlotInfo is a group of equal slots the hull offers, fitted or not. Empty slots
+// are count minus the modules of that kind.
+message SlotInfo {
+  string kind = 1;
+  string size_class = 2;
+  uint32 count = 3;
+}
+
+// CargoUpdate is the full content of the controlled object's hold (server →
+// client): sent after SelfInfo and again whenever it changes.
+message CargoUpdate {
+  repeated CargoInfo cargo = 1;
+  int64 used_volume = 2; // may exceed capacity: old data can be overfull
+  int64 capacity_volume = 3;
+}
+
+// SelfInfo is the complete attribute set of the controlled object: its name/class,
+// the derived caps (mass/speed/power/shield/sensors) and the installed fitting
+// (weapons + cargo). Pushed after SelfAssign and again when a value changes.
+// Grows additively as the fitting model deepens (module states, per-facing
+// shields — parked TBDs, domain-model.md).
+message SelfInfo {
+  string name = 1;
+  string type_key = 2; // object_class.key (client already knows this from the beacon)
+  double mass = 3;
+  double max_speed = 4;
+  double power_production = 5;
+  double power_draw = 6;
+  double shield_capacity = 7;
+  double shield_recharge = 8;
+  double scanner = 9;
+  double jammer = 10;
+  repeated WeaponInfo weapons = 11;
+  repeated CargoInfo cargo = 12;
+  // The fitting. In a ScanResult only a FULL scan carries anything from here on.
+  repeated ModuleInfo modules = 13;
+  repeated SlotInfo slots = 14;
+  int64 cargo_used_volume = 15;
+  int64 cargo_capacity_volume = 16;
+  // At which distance the ship detects a normal-sized one without a jammer.
+  double sensor_range = 17;
+}
+
+// ScanLevel is the coarse reveal tier a scan is granted — a PLACEHOLDER behind the
+// server's scanReveal helper (the real sensor-vs-jammer formula is the parked TBD,
+// docs/objects.md). FAILED is the zero value, so a default/empty ScanResult reads
+// as "couldn't scan".
+enum ScanLevel {
+  SCAN_LEVEL_FAILED = 0;     // out of scan range or jammed — nothing revealed
+  SCAN_LEVEL_SILHOUETTE = 1; // presence + rough size (mass/class) only
+  SCAN_LEVEL_BASIC = 2;      // + name and condition caps (speed/power/shield/sensors)
+  SCAN_LEVEL_FULL = 3;       // + the full fitting (weapons + cargo)
+}
+
+// Scan is the client's intent to scan another object (client → server). The server
+// decides the reveal level and how long it takes (docs/sensors.md). A new scan
+// replaces a running one.
+message Scan {
+  uint64 target_id = 1;
+}
+
+// ScanResult answers a Scan (server → client): the granted reveal level plus an
+// info block carrying only the fields that level permits (unset fields read as
+// "unknown"). The info reuses the SelfInfo shape for the same panel to render both
+// own and scanned objects.
+message ScanResult {
+  uint64 object_id = 1;
+  ScanLevel level = 2;
+  SelfInfo info = 3;
+  CombatStats stats = 4; // exact condition, from BASIC on
+}
+
+// ScanStarted confirms a Scan (server → client). The ScanResult follows after the
+// duration, or earlier with FAILED if the contact is lost.
+message ScanStarted {
+  uint64 object_id = 1;
+  uint32 duration_ms = 2;
+}
+
+// ScanWarning tells the target that somebody scans it (server → client). Only sent
+// if the own sensors notice it.
+message ScanWarning {
+  uint64 object_id = 1; // the contact that scans, 0 = not known
+}

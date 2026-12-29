@@ -6,6 +6,9 @@ import "starraid/v1/session.proto";
 import "starraid/v1/self.proto";
 import "starraid/v1/navigation.proto";
 import "starraid/v1/world.proto";
+import "starraid/v1/combat.proto";
+import "starraid/v1/info.proto";
+import "starraid/v1/map.proto";
 
 option go_package = "github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1";
 option csharp_namespace = "Starraid.Protocol.V1";
@@ -25,6 +28,11 @@ message ClientMessage {
     LoginRequest login = 2;
     Move move = 3;
     Stop stop = 4;
+    FireWeapon fire = 5;
+    // Intent to scan a selected object (see info.proto, docs/objects.md).
+    Scan scan = 6;
+    // Ask for the known galaxy map (see map.proto, docs/discovery.md).
+    MapRequest map_request = 7;
   }
 }
 
@@ -39,5 +47,18 @@ message ServerMessage {
     ObjectEnter object_enter = 5;
     ObjectUpdate object_update = 6;
     ObjectLeave object_leave = 7;
+    // Combat events (see combat.proto, docs/objects.md).
+    ObjectDamaged object_damaged = 8;
+    ObjectDestroyed object_destroyed = 9;
+    // Object attribute readouts for the info/scan panel (see info.proto).
+    SelfInfo self_info = 10;
+    ScanResult scan_result = 11;
+    // The known galaxy map, in answer to a MapRequest (see map.proto).
+    GalaxyMap galaxy_map = 12;
+    // Live content of the own hold (see info.proto).
+    CargoUpdate cargo_update = 13;
+    // Manual scans (see info.proto, docs/sensors.md).
+    ScanStarted scan_started = 14;
+    ScanWarning scan_warning = 15;
   }
 }

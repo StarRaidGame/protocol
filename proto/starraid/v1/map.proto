@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package starraid.v1;
+
+import "starraid/v1/common.proto";
+
+option go_package = "github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1";
+option csharp_namespace = "Starraid.Protocol.V1";
+
+// The galaxy map (see docs/discovery.md). It carries what the character KNOWS, not
+// the live state of the world: the server leaves out everything the character has
+// not learned, so a client can never reveal more than it was sent. All positions
+// are absolute galaxy coordinates (docs/world.md "Scale").
+
+// MapRequest asks for the whole known map (client → server). Requested on demand,
+// not streamed: the map rarely changes.
+message MapRequest {}
+
+// GalaxyMap answers a MapRequest (server → client).
+message GalaxyMap {
+  GalaxyShape shape = 1;
+  repeated MapSector sectors = 2;
+  repeated MapGate gates = 3;
+  repeated MapFeature features = 4;
+}
+
+// GalaxyShape describes the spiral as scenery. The centre line of arm k
+// (0 <= k < arm_count) at distance t * radius from the centre, 0 <= t <= 1, lies at
+//   angle = rotation + 2*pi*k/arm_count + twist*t      (radians)
+//   x = cos(angle) * t * radius,  y = sin(angle) * t * radius
+message GalaxyShape {
+  int64 radius = 1; // units from the centre (0, 0) to the rim
+  uint32 arm_count = 2;
+  double twist = 3;    // how far an arm turns from centre to rim
+  double rotation = 4; // angle of arm 0 at the centre
+}
+
+// MapSector is a known sector; position is its centre.
+message MapSector {
+  uint64 id = 1;
+  string name = 2;
+  Vec2 position = 3;
+  uint32 danger = 4;      // 0 (safe) to 10
+  string faction_key = 5; // "" = none / unknown
+}
+
+// MapGate is a jump gate linking two sectors, with one end in each.
+message MapGate {
+  uint64 id = 1;
+  uint64 sector_a_id = 2;
+  uint64 sector_b_id = 3;
+  Vec2 position_a = 4;
+  Vec2 position_b = 5;
+}
+
+// MapFeature is a known place within a sector.
+message MapFeature {
+  uint64 id = 1;
+  uint64 sector_id = 2;
+  string kind = 3; // "station", "asteroid_field"; clients must accept unknown kinds
+  string name = 4;
+  Vec2 position = 5;
+  int64 radius = 6;    // extent in units; 0 = a single point
+  uint32 richness = 7; // 0 = not applicable / unknown, 1 (poor) to 10 (rich)
+}

@@ -10,3 +10,19 @@ message Vec2 {
   sint64 x = 1;
   sint64 y = 2;
 }
+
+// Combat state carried on the object beacons and the self snapshots. Values ride
+// as current + max so the client renders bars/rings without knowing the caps
+// (see docs/protocol.md, docs/client.md HUD). health/shield are the live combat
+// values (server-authoritative, docs/objects.md); power is production headroom
+// (spare / production). faction is the standing key for radar colour — 0 until
+// factions land (a parked TBD, docs/factions.md).
+message CombatStats {
+  double health = 1;
+  double max_health = 2;
+  double shield = 3;
+  double max_shield = 4;
+  double power = 5;
+  double max_power = 6;
+  uint32 faction = 7;
+}

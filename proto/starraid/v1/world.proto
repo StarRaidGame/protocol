@@ -10,18 +10,57 @@ option csharp_namespace = "Starraid.Protocol.V1";
 // Interest-managed neighbour updates (the "beacon" pattern). The server pushes
 // only what the client's sensors can perceive (see docs/objects.md, docs/server.md).
 
+// SensorLevel is how much the own passive sensors make out of a contact
+// (docs/sensors.md). Every field below says from which level on it is filled; the
+// server never sends more than the level allows.
+enum SensorLevel {
+  SENSOR_LEVEL_NONE = 0;
+  SENSOR_LEVEL_CONTACT = 1;    // something is there, position only roughly
+  SENSOR_LEVEL_SILHOUETTE = 2; // exact position and size
+  SENSOR_LEVEL_IDENTIFIED = 3; // type and rough condition
+}
+
+// ConditionBand is a rough condition, as seen without a manual scan.
+enum ConditionBand {
+  CONDITION_BAND_UNKNOWN = 0;
+  CONDITION_BAND_NONE = 1;     // nothing left, or it has none
+  CONDITION_BAND_CRITICAL = 2; // under 25 %
+  CONDITION_BAND_DAMAGED = 3;  // under 60 %
+  CONDITION_BAND_GOOD = 4;     // under 95 %
+  CONDITION_BAND_FULL = 5;
+}
+
+// object_id is a contact number that is valid for this connection only. A contact
+// that was lost and found again has a new one.
 message ObjectEnter {
   uint64 object_id = 1;
   Vec2 position = 2;
   // The object's class key (object_class.key — "skiff", "hauler", "station", …)
-  // so the client can pick a sprite per object (see docs/objects.md). Derived
-  // attributes (mass/power/speed/shield) stay server-internal for now.
+  // so the client can pick a sprite per object (see docs/objects.md).
+  // From IDENTIFIED on.
   string type_key = 3;
+  // Exact condition: only for the contact that was scanned last (docs/sensors.md).
+  CombatStats stats = 4;
+  SensorLevel level = 5;
+  // How far off the position may be, in units; 0 = exact (from SILHOUETTE on).
+  int64 uncertainty = 6;
+  string size_class = 7;    // S/N/B/H/M, from SILHOUETTE on
+  ConditionBand hull = 8;   // from IDENTIFIED on
+  ConditionBand shield = 9; // from IDENTIFIED on
 }
 
+// ObjectUpdate has the same fields as ObjectEnter and replaces all of them: a
+// field that is empty is not known (any more).
 message ObjectUpdate {
   uint64 object_id = 1;
   Vec2 position = 2;
+  CombatStats stats = 3;
+  SensorLevel level = 4;
+  int64 uncertainty = 5;
+  string type_key = 6;
+  string size_class = 7;
+  ConditionBand hull = 8;
+  ConditionBand shield = 9;
 }
 
 message ObjectLeave {
