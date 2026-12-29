@@ -103,7 +103,10 @@ type SelfUpdate struct {
 	ObjectId uint64                 `protobuf:"varint,1,opt,name=object_id,json=objectId,proto3" json:"object_id,omitempty"`
 	Position *Vec2                  `protobuf:"bytes,2,opt,name=position,proto3" json:"position,omitempty"`
 	// Live combat state driving the HUD (hull/shield ring, power pip).
-	Stats         *CombatStats `protobuf:"bytes,3,opt,name=stats,proto3" json:"stats,omitempty"`
+	Stats *CombatStats `protobuf:"bytes,3,opt,name=stats,proto3" json:"stats,omitempty"`
+	// Stored energy for energy weapons. Never known about other ships.
+	Energy        float64 `protobuf:"fixed64,4,opt,name=energy,proto3" json:"energy,omitempty"`
+	MaxEnergy     float64 `protobuf:"fixed64,5,opt,name=max_energy,json=maxEnergy,proto3" json:"max_energy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -159,6 +162,20 @@ func (x *SelfUpdate) GetStats() *CombatStats {
 	return nil
 }
 
+func (x *SelfUpdate) GetEnergy() float64 {
+	if x != nil {
+		return x.Energy
+	}
+	return 0
+}
+
+func (x *SelfUpdate) GetMaxEnergy() float64 {
+	if x != nil {
+		return x.MaxEnergy
+	}
+	return 0
+}
+
 var File_starraid_v1_self_proto protoreflect.FileDescriptor
 
 const file_starraid_v1_self_proto_rawDesc = "" +
@@ -169,12 +186,15 @@ const file_starraid_v1_self_proto_rawDesc = "" +
 	"\tobject_id\x18\x01 \x01(\x04R\bobjectId\x12-\n" +
 	"\bposition\x18\x02 \x01(\v2\x11.starraid.v1.Vec2R\bposition\x12\x19\n" +
 	"\btype_key\x18\x03 \x01(\tR\atypeKey\x12.\n" +
-	"\x05stats\x18\x04 \x01(\v2\x18.starraid.v1.CombatStatsR\x05stats\"\x88\x01\n" +
+	"\x05stats\x18\x04 \x01(\v2\x18.starraid.v1.CombatStatsR\x05stats\"\xbf\x01\n" +
 	"\n" +
 	"SelfUpdate\x12\x1b\n" +
 	"\tobject_id\x18\x01 \x01(\x04R\bobjectId\x12-\n" +
 	"\bposition\x18\x02 \x01(\v2\x11.starraid.v1.Vec2R\bposition\x12.\n" +
-	"\x05stats\x18\x03 \x01(\v2\x18.starraid.v1.CombatStatsR\x05statsBXZ?github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1\xaa\x02\x14Starraid.Protocol.V1b\x06proto3"
+	"\x05stats\x18\x03 \x01(\v2\x18.starraid.v1.CombatStatsR\x05stats\x12\x16\n" +
+	"\x06energy\x18\x04 \x01(\x01R\x06energy\x12\x1d\n" +
+	"\n" +
+	"max_energy\x18\x05 \x01(\x01R\tmaxEnergyBXZ?github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1\xaa\x02\x14Starraid.Protocol.V1b\x06proto3"
 
 var (
 	file_starraid_v1_self_proto_rawDescOnce sync.Once

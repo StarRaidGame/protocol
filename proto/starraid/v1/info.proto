@@ -17,13 +17,23 @@ option csharp_namespace = "Starraid.Protocol.V1";
 // Live health/shield/power still ride the CombatStats on the Self/Object beacons —
 // the panel merges those live values over this (mostly static) attribute set.
 
+// ModuleTier is how good a module is within its kind (docs/modules.md).
+enum ModuleTier {
+  MODULE_TIER_UNSPECIFIED = 0;
+  MODULE_TIER_COMMON = 1;
+  MODULE_TIER_ADVANCED = 2;
+  MODULE_TIER_RARE = 3;
+}
+
 // WeaponInfo describes one fitted, derived turret (combat-resolution inputs).
 message WeaponInfo {
   double damage = 1;
   double range = 2;   // max engagement distance (world units)
   double cooldown = 3; // seconds between shots
   string ammo_item = 4; // cargo item consumed per shot ("" → none)
-  string name = 5;      // display name of the module ("Basic Turret")
+  string name = 5;      // display name of the module ("Cannon")
+  string weapon_class = 6; // "cannon", "laser" or "missile" (docs/modules.md)
+  double energy_per_shot = 7;
 }
 
 // CargoInfo is one cargo stack: an item kind and its quantity.
@@ -33,12 +43,17 @@ message CargoInfo {
   string name = 3;       // display name ("Iron Ore")
   int64 unit_mass = 4;   // per piece
   int64 unit_volume = 5; // per piece
+  // "fuel", "resource", "ammunition" or "module". For a spare module, item is its
+  // type_key and tier is set.
+  string category = 6;
+  ModuleTier tier = 7;
 }
 
 // ModuleEffect is one thing a module does, as a key and a number, so new module
 // kinds need no schema change. Keys: "power_output", "power_draw",
 // "shield_capacity", "shield_recharge", "thrust", "scanner", "jammer", "damage",
-// "range", "cooldown". Receivers must accept unknown keys.
+// "range", "cooldown", "decoy", "armour", "energy_capacity", "energy_per_shot",
+// "cargo_volume", "scan_reach" (factor for manual scans). Receivers must accept unknown keys.
 message ModuleEffect {
   string key = 1;
   double value = 2;
@@ -52,8 +67,10 @@ message ModuleInfo {
   uint32 slot_index = 4;
   string size_class = 5;
   int64 mass = 6;
-  bool running = 7; // false = shut down for lack of power (docs/power.md)
+  bool running = 7; // false = switched off, or shut down for lack of power
   repeated ModuleEffect effects = 8;
+  ModuleTier tier = 9;
+  bool enabled = 10; // the player's switch; only for the own ship
 }
 
 // SlotInfo is a group of equal slots the hull offers, fitted or not. Empty slots
@@ -97,6 +114,8 @@ message SelfInfo {
   int64 cargo_capacity_volume = 16;
   // At which distance the ship detects a normal-sized one without a jammer.
   double sensor_range = 17;
+  double armour = 18; // of all plates, undamaged
+  double energy_capacity = 19;
 }
 
 // ScanLevel is the coarse reveal tier a scan is granted — a PLACEHOLDER behind the

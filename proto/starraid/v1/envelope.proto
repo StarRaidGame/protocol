@@ -9,6 +9,7 @@ import "starraid/v1/world.proto";
 import "starraid/v1/combat.proto";
 import "starraid/v1/info.proto";
 import "starraid/v1/map.proto";
+import "starraid/v1/fitting.proto";
 
 option go_package = "github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1";
 option csharp_namespace = "Starraid.Protocol.V1";
@@ -33,6 +34,10 @@ message ClientMessage {
     Scan scan = 6;
     // Ask for the known galaxy map (see map.proto, docs/discovery.md).
     MapRequest map_request = 7;
+    // Modules and fitting (see fitting.proto, docs/modules.md).
+    ModuleCatalogRequest module_catalog_request = 8;
+    ApplyFitting apply_fitting = 9;
+    SwitchModule switch_module = 10;
   }
 }
 
@@ -60,5 +65,9 @@ message ServerMessage {
     // Manual scans (see info.proto, docs/sensors.md).
     ScanStarted scan_started = 14;
     ScanWarning scan_warning = 15;
+    // Modules and fitting (see fitting.proto, docs/modules.md).
+    ModuleCatalog module_catalog = 16;
+    FittingResult fitting_result = 17;
+    FittingAccess fitting_access = 18;
   }
 }

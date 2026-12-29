@@ -25,4 +25,7 @@ message CombatStats {
   double power = 5;
   double max_power = 6;
   uint32 faction = 7;
+  // Armour plates, between shield and hull (docs/modules.md). max 0 = none fitted.
+  double armour = 8;
+  double max_armour = 9;
 }

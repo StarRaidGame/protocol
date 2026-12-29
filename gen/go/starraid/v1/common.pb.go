@@ -81,14 +81,17 @@ func (x *Vec2) GetY() int64 {
 // (spare / production). faction is the standing key for radar colour — 0 until
 // factions land (a parked TBD, docs/factions.md).
 type CombatStats struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Health        float64                `protobuf:"fixed64,1,opt,name=health,proto3" json:"health,omitempty"`
-	MaxHealth     float64                `protobuf:"fixed64,2,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"`
-	Shield        float64                `protobuf:"fixed64,3,opt,name=shield,proto3" json:"shield,omitempty"`
-	MaxShield     float64                `protobuf:"fixed64,4,opt,name=max_shield,json=maxShield,proto3" json:"max_shield,omitempty"`
-	Power         float64                `protobuf:"fixed64,5,opt,name=power,proto3" json:"power,omitempty"`
-	MaxPower      float64                `protobuf:"fixed64,6,opt,name=max_power,json=maxPower,proto3" json:"max_power,omitempty"`
-	Faction       uint32                 `protobuf:"varint,7,opt,name=faction,proto3" json:"faction,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Health    float64                `protobuf:"fixed64,1,opt,name=health,proto3" json:"health,omitempty"`
+	MaxHealth float64                `protobuf:"fixed64,2,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"`
+	Shield    float64                `protobuf:"fixed64,3,opt,name=shield,proto3" json:"shield,omitempty"`
+	MaxShield float64                `protobuf:"fixed64,4,opt,name=max_shield,json=maxShield,proto3" json:"max_shield,omitempty"`
+	Power     float64                `protobuf:"fixed64,5,opt,name=power,proto3" json:"power,omitempty"`
+	MaxPower  float64                `protobuf:"fixed64,6,opt,name=max_power,json=maxPower,proto3" json:"max_power,omitempty"`
+	Faction   uint32                 `protobuf:"varint,7,opt,name=faction,proto3" json:"faction,omitempty"`
+	// Armour plates, between shield and hull (docs/modules.md). max 0 = none fitted.
+	Armour        float64 `protobuf:"fixed64,8,opt,name=armour,proto3" json:"armour,omitempty"`
+	MaxArmour     float64 `protobuf:"fixed64,9,opt,name=max_armour,json=maxArmour,proto3" json:"max_armour,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -172,6 +175,20 @@ func (x *CombatStats) GetFaction() uint32 {
 	return 0
 }
 
+func (x *CombatStats) GetArmour() float64 {
+	if x != nil {
+		return x.Armour
+	}
+	return 0
+}
+
+func (x *CombatStats) GetMaxArmour() float64 {
+	if x != nil {
+		return x.MaxArmour
+	}
+	return 0
+}
+
 var File_starraid_v1_common_proto protoreflect.FileDescriptor
 
 const file_starraid_v1_common_proto_rawDesc = "" +
@@ -179,7 +196,7 @@ const file_starraid_v1_common_proto_rawDesc = "" +
 	"\x18starraid/v1/common.proto\x12\vstarraid.v1\"\"\n" +
 	"\x04Vec2\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x12R\x01x\x12\f\n" +
-	"\x01y\x18\x02 \x01(\x12R\x01y\"\xc8\x01\n" +
+	"\x01y\x18\x02 \x01(\x12R\x01y\"\xff\x01\n" +
 	"\vCombatStats\x12\x16\n" +
 	"\x06health\x18\x01 \x01(\x01R\x06health\x12\x1d\n" +
 	"\n" +
@@ -189,7 +206,10 @@ const file_starraid_v1_common_proto_rawDesc = "" +
 	"max_shield\x18\x04 \x01(\x01R\tmaxShield\x12\x14\n" +
 	"\x05power\x18\x05 \x01(\x01R\x05power\x12\x1b\n" +
 	"\tmax_power\x18\x06 \x01(\x01R\bmaxPower\x12\x18\n" +
-	"\afaction\x18\a \x01(\rR\afactionBXZ?github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1\xaa\x02\x14Starraid.Protocol.V1b\x06proto3"
+	"\afaction\x18\a \x01(\rR\afaction\x12\x16\n" +
+	"\x06armour\x18\b \x01(\x01R\x06armour\x12\x1d\n" +
+	"\n" +
+	"max_armour\x18\t \x01(\x01R\tmaxArmourBXZ?github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1\xaa\x02\x14Starraid.Protocol.V1b\x06proto3"
 
 var (
 	file_starraid_v1_common_proto_rawDescOnce sync.Once

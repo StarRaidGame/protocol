@@ -32,4 +32,7 @@ message SelfUpdate {
   Vec2 position = 2;
   // Live combat state driving the HUD (hull/shield ring, power pip).
   CombatStats stats = 3;
+  // Stored energy for energy weapons. Never known about other ships.
+  double energy = 4;
+  double max_energy = 5;
 }

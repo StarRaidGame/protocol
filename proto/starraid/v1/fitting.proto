@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package starraid.v1;
+
+import "starraid/v1/info.proto";
+
+option go_package = "github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1";
+option csharp_namespace = "Starraid.Protocol.V1";
+
+// Fitting: which modules a ship carries and which of them run (see docs/modules.md).
+
+// ModuleType is one entry of the module catalogue. The catalogue is common
+// knowledge and does not change while the server runs.
+message ModuleType {
+  string type_key = 1;   // module_types.key
+  string name = 2;       // "Advanced Ion Thruster"
+  string group = 3;      // power, engine, defence, weapon, sensor, cargo
+  string family = 4;     // the same for all tiers and sizes of a module
+  ModuleTier tier = 5;
+  string slot_kind = 6;  // "internal" or "external"
+  string size_class = 7; // the smallest slot it fits
+  int64 mass = 8;
+  int64 volume = 9;      // in the hold
+  repeated ModuleEffect effects = 10;
+  string description = 11; // one short sentence
+}
+
+// ModuleCatalogRequest asks for the catalogue (client → server); ModuleCatalog
+// answers it (server → client).
+message ModuleCatalogRequest {}
+
+message ModuleCatalog {
+  repeated ModuleType modules = 1;
+}
+
+// FittedModule is a module in a slot, as wanted by the player.
+message FittedModule {
+  string slot_kind = 1;
+  uint32 slot_index = 2; // as in ModuleInfo
+  string type_key = 3;
+  bool enabled = 4;
+}
+
+// StoredModule is a stack of spare modules in the hold.
+message StoredModule {
+  string type_key = 1;
+  int64 quantity = 2;
+}
+
+// ApplyFitting asks for a complete new fitting (client → server): what is not
+// listed is removed. Modules that are neither on the ship nor in its hold come from
+// the station, and those that are left over go there.
+message ApplyFitting {
+  uint32 request_id = 1; // repeated in the answer
+  bool preview = 2;      // only calculate; works anywhere
+  repeated FittedModule modules = 3;
+  repeated StoredModule stored = 4; // all spare modules that shall be in the hold
+}
+
+enum FittingProblemKind {
+  FITTING_PROBLEM_KIND_UNSPECIFIED = 0;
+  FITTING_PROBLEM_KIND_NO_STATION = 1;     // too far from a station
+  FITTING_PROBLEM_KIND_IN_COMBAT = 2;      // amount = seconds to wait
+  FITTING_PROBLEM_KIND_POWER = 3;          // amount = missing power
+  FITTING_PROBLEM_KIND_HOLD = 4;           // amount = missing volume
+  FITTING_PROBLEM_KIND_SLOT_TOO_SMALL = 5; // for the module in the named slot
+  FITTING_PROBLEM_KIND_WRONG_SLOT = 6;     // internal module, external slot or reverse
+  FITTING_PROBLEM_KIND_INVALID = 7;        // no such slot or module, slot used twice, …
+  // From here on only warnings: the fitting is possible.
+  FITTING_PROBLEM_KIND_NO_THRUST = 20; // the ship could not move
+  FITTING_PROBLEM_KIND_NO_AMMO = 21;   // for the weapon in the named slot
+  FITTING_PROBLEM_KIND_NO_SENSOR = 22;
+}
+
+message FittingProblem {
+  FittingProblemKind kind = 1;
+  bool blocking = 2;
+  string slot_kind = 3; // "" = the whole ship
+  uint32 slot_index = 4;
+  double amount = 5;
+}
+
+// FittingResult answers ApplyFitting and SwitchModule (server → client).
+message FittingResult {
+  uint32 request_id = 1;
+  bool preview = 2;
+  bool applied = 3; // false for a preview, and if a problem was blocking
+  repeated FittingProblem problems = 4;
+  // The ship as it would be, or now is. Also filled when only the station, a fight,
+  // power or the hold stands in the way; empty for an impossible fitting.
+  SelfInfo info = 5;
+}
+
+// SwitchModule turns an installed module on or off (client → server), anywhere.
+message SwitchModule {
+  uint32 request_id = 1;
+  string slot_kind = 2;
+  uint32 slot_index = 3;
+  bool enabled = 4;
+}
+
+// FittingAccess tells whether the ship can be refitted here and now (server →
+// client): sent after SelfInfo and whenever it changes.
+message FittingAccess {
+  bool allowed = 1;
+  FittingProblemKind reason = 2; // NO_STATION or IN_COMBAT if not
+}

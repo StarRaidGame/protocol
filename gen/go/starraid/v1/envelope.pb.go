@@ -33,6 +33,9 @@ type ClientMessage struct {
 	//	*ClientMessage_Fire
 	//	*ClientMessage_Scan
 	//	*ClientMessage_MapRequest
+	//	*ClientMessage_ModuleCatalogRequest
+	//	*ClientMessage_ApplyFitting
+	//	*ClientMessage_SwitchModule
 	Msg           isClientMessage_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -138,6 +141,33 @@ func (x *ClientMessage) GetMapRequest() *MapRequest {
 	return nil
 }
 
+func (x *ClientMessage) GetModuleCatalogRequest() *ModuleCatalogRequest {
+	if x != nil {
+		if x, ok := x.Msg.(*ClientMessage_ModuleCatalogRequest); ok {
+			return x.ModuleCatalogRequest
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetApplyFitting() *ApplyFitting {
+	if x != nil {
+		if x, ok := x.Msg.(*ClientMessage_ApplyFitting); ok {
+			return x.ApplyFitting
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetSwitchModule() *SwitchModule {
+	if x != nil {
+		if x, ok := x.Msg.(*ClientMessage_SwitchModule); ok {
+			return x.SwitchModule
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Msg interface {
 	isClientMessage_Msg()
 }
@@ -172,6 +202,19 @@ type ClientMessage_MapRequest struct {
 	MapRequest *MapRequest `protobuf:"bytes,7,opt,name=map_request,json=mapRequest,proto3,oneof"`
 }
 
+type ClientMessage_ModuleCatalogRequest struct {
+	// Modules and fitting (see fitting.proto, docs/modules.md).
+	ModuleCatalogRequest *ModuleCatalogRequest `protobuf:"bytes,8,opt,name=module_catalog_request,json=moduleCatalogRequest,proto3,oneof"`
+}
+
+type ClientMessage_ApplyFitting struct {
+	ApplyFitting *ApplyFitting `protobuf:"bytes,9,opt,name=apply_fitting,json=applyFitting,proto3,oneof"`
+}
+
+type ClientMessage_SwitchModule struct {
+	SwitchModule *SwitchModule `protobuf:"bytes,10,opt,name=switch_module,json=switchModule,proto3,oneof"`
+}
+
 func (*ClientMessage_Hello) isClientMessage_Msg() {}
 
 func (*ClientMessage_Login) isClientMessage_Msg() {}
@@ -185,6 +228,12 @@ func (*ClientMessage_Fire) isClientMessage_Msg() {}
 func (*ClientMessage_Scan) isClientMessage_Msg() {}
 
 func (*ClientMessage_MapRequest) isClientMessage_Msg() {}
+
+func (*ClientMessage_ModuleCatalogRequest) isClientMessage_Msg() {}
+
+func (*ClientMessage_ApplyFitting) isClientMessage_Msg() {}
+
+func (*ClientMessage_SwitchModule) isClientMessage_Msg() {}
 
 // Server → client (authoritative results / events). See docs/protocol.md.
 type ServerMessage struct {
@@ -206,6 +255,9 @@ type ServerMessage struct {
 	//	*ServerMessage_CargoUpdate
 	//	*ServerMessage_ScanStarted
 	//	*ServerMessage_ScanWarning
+	//	*ServerMessage_ModuleCatalog
+	//	*ServerMessage_FittingResult
+	//	*ServerMessage_FittingAccess
 	Msg           isServerMessage_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -383,6 +435,33 @@ func (x *ServerMessage) GetScanWarning() *ScanWarning {
 	return nil
 }
 
+func (x *ServerMessage) GetModuleCatalog() *ModuleCatalog {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_ModuleCatalog); ok {
+			return x.ModuleCatalog
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetFittingResult() *FittingResult {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_FittingResult); ok {
+			return x.FittingResult
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetFittingAccess() *FittingAccess {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_FittingAccess); ok {
+			return x.FittingAccess
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Msg interface {
 	isServerMessage_Msg()
 }
@@ -453,6 +532,19 @@ type ServerMessage_ScanWarning struct {
 	ScanWarning *ScanWarning `protobuf:"bytes,15,opt,name=scan_warning,json=scanWarning,proto3,oneof"`
 }
 
+type ServerMessage_ModuleCatalog struct {
+	// Modules and fitting (see fitting.proto, docs/modules.md).
+	ModuleCatalog *ModuleCatalog `protobuf:"bytes,16,opt,name=module_catalog,json=moduleCatalog,proto3,oneof"`
+}
+
+type ServerMessage_FittingResult struct {
+	FittingResult *FittingResult `protobuf:"bytes,17,opt,name=fitting_result,json=fittingResult,proto3,oneof"`
+}
+
+type ServerMessage_FittingAccess struct {
+	FittingAccess *FittingAccess `protobuf:"bytes,18,opt,name=fitting_access,json=fittingAccess,proto3,oneof"`
+}
+
 func (*ServerMessage_VersionResult) isServerMessage_Msg() {}
 
 func (*ServerMessage_LoginResult) isServerMessage_Msg() {}
@@ -483,11 +575,17 @@ func (*ServerMessage_ScanStarted) isServerMessage_Msg() {}
 
 func (*ServerMessage_ScanWarning) isServerMessage_Msg() {}
 
+func (*ServerMessage_ModuleCatalog) isServerMessage_Msg() {}
+
+func (*ServerMessage_FittingResult) isServerMessage_Msg() {}
+
+func (*ServerMessage_FittingAccess) isServerMessage_Msg() {}
+
 var File_starraid_v1_envelope_proto protoreflect.FileDescriptor
 
 const file_starraid_v1_envelope_proto_rawDesc = "" +
 	"\n" +
-	"\x1astarraid/v1/envelope.proto\x12\vstarraid.v1\x1a\x19starraid/v1/session.proto\x1a\x16starraid/v1/self.proto\x1a\x1cstarraid/v1/navigation.proto\x1a\x17starraid/v1/world.proto\x1a\x18starraid/v1/combat.proto\x1a\x16starraid/v1/info.proto\x1a\x15starraid/v1/map.proto\"\xdb\x02\n" +
+	"\x1astarraid/v1/envelope.proto\x12\vstarraid.v1\x1a\x19starraid/v1/session.proto\x1a\x16starraid/v1/self.proto\x1a\x1cstarraid/v1/navigation.proto\x1a\x17starraid/v1/world.proto\x1a\x18starraid/v1/combat.proto\x1a\x16starraid/v1/info.proto\x1a\x15starraid/v1/map.proto\x1a\x19starraid/v1/fitting.proto\"\xba\x04\n" +
 	"\rClientMessage\x12*\n" +
 	"\x05hello\x18\x01 \x01(\v2\x12.starraid.v1.HelloH\x00R\x05hello\x121\n" +
 	"\x05login\x18\x02 \x01(\v2\x19.starraid.v1.LoginRequestH\x00R\x05login\x12'\n" +
@@ -496,8 +594,12 @@ const file_starraid_v1_envelope_proto_rawDesc = "" +
 	"\x04fire\x18\x05 \x01(\v2\x17.starraid.v1.FireWeaponH\x00R\x04fire\x12'\n" +
 	"\x04scan\x18\x06 \x01(\v2\x11.starraid.v1.ScanH\x00R\x04scan\x12:\n" +
 	"\vmap_request\x18\a \x01(\v2\x17.starraid.v1.MapRequestH\x00R\n" +
-	"mapRequestB\x05\n" +
-	"\x03msg\"\xca\a\n" +
+	"mapRequest\x12Y\n" +
+	"\x16module_catalog_request\x18\b \x01(\v2!.starraid.v1.ModuleCatalogRequestH\x00R\x14moduleCatalogRequest\x12@\n" +
+	"\rapply_fitting\x18\t \x01(\v2\x19.starraid.v1.ApplyFittingH\x00R\fapplyFitting\x12@\n" +
+	"\rswitch_module\x18\n" +
+	" \x01(\v2\x19.starraid.v1.SwitchModuleH\x00R\fswitchModuleB\x05\n" +
+	"\x03msg\"\x99\t\n" +
 	"\rServerMessage\x12C\n" +
 	"\x0eversion_result\x18\x01 \x01(\v2\x1a.starraid.v1.VersionResultH\x00R\rversionResult\x12=\n" +
 	"\flogin_result\x18\x02 \x01(\v2\x18.starraid.v1.LoginResultH\x00R\vloginResult\x12:\n" +
@@ -518,7 +620,10 @@ const file_starraid_v1_envelope_proto_rawDesc = "" +
 	"galaxy_map\x18\f \x01(\v2\x16.starraid.v1.GalaxyMapH\x00R\tgalaxyMap\x12=\n" +
 	"\fcargo_update\x18\r \x01(\v2\x18.starraid.v1.CargoUpdateH\x00R\vcargoUpdate\x12=\n" +
 	"\fscan_started\x18\x0e \x01(\v2\x18.starraid.v1.ScanStartedH\x00R\vscanStarted\x12=\n" +
-	"\fscan_warning\x18\x0f \x01(\v2\x18.starraid.v1.ScanWarningH\x00R\vscanWarningB\x05\n" +
+	"\fscan_warning\x18\x0f \x01(\v2\x18.starraid.v1.ScanWarningH\x00R\vscanWarning\x12C\n" +
+	"\x0emodule_catalog\x18\x10 \x01(\v2\x1a.starraid.v1.ModuleCatalogH\x00R\rmoduleCatalog\x12C\n" +
+	"\x0efitting_result\x18\x11 \x01(\v2\x1a.starraid.v1.FittingResultH\x00R\rfittingResult\x12C\n" +
+	"\x0efitting_access\x18\x12 \x01(\v2\x1a.starraid.v1.FittingAccessH\x00R\rfittingAccessB\x05\n" +
 	"\x03msgBXZ?github.com/xuedi/starraid-protocol/gen/go/starraidv1;starraidv1\xaa\x02\x14Starraid.Protocol.V1b\x06proto3"
 
 var (
@@ -535,30 +640,36 @@ func file_starraid_v1_envelope_proto_rawDescGZIP() []byte {
 
 var file_starraid_v1_envelope_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_starraid_v1_envelope_proto_goTypes = []any{
-	(*ClientMessage)(nil),   // 0: starraid.v1.ClientMessage
-	(*ServerMessage)(nil),   // 1: starraid.v1.ServerMessage
-	(*Hello)(nil),           // 2: starraid.v1.Hello
-	(*LoginRequest)(nil),    // 3: starraid.v1.LoginRequest
-	(*Move)(nil),            // 4: starraid.v1.Move
-	(*Stop)(nil),            // 5: starraid.v1.Stop
-	(*FireWeapon)(nil),      // 6: starraid.v1.FireWeapon
-	(*Scan)(nil),            // 7: starraid.v1.Scan
-	(*MapRequest)(nil),      // 8: starraid.v1.MapRequest
-	(*VersionResult)(nil),   // 9: starraid.v1.VersionResult
-	(*LoginResult)(nil),     // 10: starraid.v1.LoginResult
-	(*SelfAssign)(nil),      // 11: starraid.v1.SelfAssign
-	(*SelfUpdate)(nil),      // 12: starraid.v1.SelfUpdate
-	(*ObjectEnter)(nil),     // 13: starraid.v1.ObjectEnter
-	(*ObjectUpdate)(nil),    // 14: starraid.v1.ObjectUpdate
-	(*ObjectLeave)(nil),     // 15: starraid.v1.ObjectLeave
-	(*ObjectDamaged)(nil),   // 16: starraid.v1.ObjectDamaged
-	(*ObjectDestroyed)(nil), // 17: starraid.v1.ObjectDestroyed
-	(*SelfInfo)(nil),        // 18: starraid.v1.SelfInfo
-	(*ScanResult)(nil),      // 19: starraid.v1.ScanResult
-	(*GalaxyMap)(nil),       // 20: starraid.v1.GalaxyMap
-	(*CargoUpdate)(nil),     // 21: starraid.v1.CargoUpdate
-	(*ScanStarted)(nil),     // 22: starraid.v1.ScanStarted
-	(*ScanWarning)(nil),     // 23: starraid.v1.ScanWarning
+	(*ClientMessage)(nil),        // 0: starraid.v1.ClientMessage
+	(*ServerMessage)(nil),        // 1: starraid.v1.ServerMessage
+	(*Hello)(nil),                // 2: starraid.v1.Hello
+	(*LoginRequest)(nil),         // 3: starraid.v1.LoginRequest
+	(*Move)(nil),                 // 4: starraid.v1.Move
+	(*Stop)(nil),                 // 5: starraid.v1.Stop
+	(*FireWeapon)(nil),           // 6: starraid.v1.FireWeapon
+	(*Scan)(nil),                 // 7: starraid.v1.Scan
+	(*MapRequest)(nil),           // 8: starraid.v1.MapRequest
+	(*ModuleCatalogRequest)(nil), // 9: starraid.v1.ModuleCatalogRequest
+	(*ApplyFitting)(nil),         // 10: starraid.v1.ApplyFitting
+	(*SwitchModule)(nil),         // 11: starraid.v1.SwitchModule
+	(*VersionResult)(nil),        // 12: starraid.v1.VersionResult
+	(*LoginResult)(nil),          // 13: starraid.v1.LoginResult
+	(*SelfAssign)(nil),           // 14: starraid.v1.SelfAssign
+	(*SelfUpdate)(nil),           // 15: starraid.v1.SelfUpdate
+	(*ObjectEnter)(nil),          // 16: starraid.v1.ObjectEnter
+	(*ObjectUpdate)(nil),         // 17: starraid.v1.ObjectUpdate
+	(*ObjectLeave)(nil),          // 18: starraid.v1.ObjectLeave
+	(*ObjectDamaged)(nil),        // 19: starraid.v1.ObjectDamaged
+	(*ObjectDestroyed)(nil),      // 20: starraid.v1.ObjectDestroyed
+	(*SelfInfo)(nil),             // 21: starraid.v1.SelfInfo
+	(*ScanResult)(nil),           // 22: starraid.v1.ScanResult
+	(*GalaxyMap)(nil),            // 23: starraid.v1.GalaxyMap
+	(*CargoUpdate)(nil),          // 24: starraid.v1.CargoUpdate
+	(*ScanStarted)(nil),          // 25: starraid.v1.ScanStarted
+	(*ScanWarning)(nil),          // 26: starraid.v1.ScanWarning
+	(*ModuleCatalog)(nil),        // 27: starraid.v1.ModuleCatalog
+	(*FittingResult)(nil),        // 28: starraid.v1.FittingResult
+	(*FittingAccess)(nil),        // 29: starraid.v1.FittingAccess
 }
 var file_starraid_v1_envelope_proto_depIdxs = []int32{
 	2,  // 0: starraid.v1.ClientMessage.hello:type_name -> starraid.v1.Hello
@@ -568,26 +679,32 @@ var file_starraid_v1_envelope_proto_depIdxs = []int32{
 	6,  // 4: starraid.v1.ClientMessage.fire:type_name -> starraid.v1.FireWeapon
 	7,  // 5: starraid.v1.ClientMessage.scan:type_name -> starraid.v1.Scan
 	8,  // 6: starraid.v1.ClientMessage.map_request:type_name -> starraid.v1.MapRequest
-	9,  // 7: starraid.v1.ServerMessage.version_result:type_name -> starraid.v1.VersionResult
-	10, // 8: starraid.v1.ServerMessage.login_result:type_name -> starraid.v1.LoginResult
-	11, // 9: starraid.v1.ServerMessage.self_assign:type_name -> starraid.v1.SelfAssign
-	12, // 10: starraid.v1.ServerMessage.self_update:type_name -> starraid.v1.SelfUpdate
-	13, // 11: starraid.v1.ServerMessage.object_enter:type_name -> starraid.v1.ObjectEnter
-	14, // 12: starraid.v1.ServerMessage.object_update:type_name -> starraid.v1.ObjectUpdate
-	15, // 13: starraid.v1.ServerMessage.object_leave:type_name -> starraid.v1.ObjectLeave
-	16, // 14: starraid.v1.ServerMessage.object_damaged:type_name -> starraid.v1.ObjectDamaged
-	17, // 15: starraid.v1.ServerMessage.object_destroyed:type_name -> starraid.v1.ObjectDestroyed
-	18, // 16: starraid.v1.ServerMessage.self_info:type_name -> starraid.v1.SelfInfo
-	19, // 17: starraid.v1.ServerMessage.scan_result:type_name -> starraid.v1.ScanResult
-	20, // 18: starraid.v1.ServerMessage.galaxy_map:type_name -> starraid.v1.GalaxyMap
-	21, // 19: starraid.v1.ServerMessage.cargo_update:type_name -> starraid.v1.CargoUpdate
-	22, // 20: starraid.v1.ServerMessage.scan_started:type_name -> starraid.v1.ScanStarted
-	23, // 21: starraid.v1.ServerMessage.scan_warning:type_name -> starraid.v1.ScanWarning
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	9,  // 7: starraid.v1.ClientMessage.module_catalog_request:type_name -> starraid.v1.ModuleCatalogRequest
+	10, // 8: starraid.v1.ClientMessage.apply_fitting:type_name -> starraid.v1.ApplyFitting
+	11, // 9: starraid.v1.ClientMessage.switch_module:type_name -> starraid.v1.SwitchModule
+	12, // 10: starraid.v1.ServerMessage.version_result:type_name -> starraid.v1.VersionResult
+	13, // 11: starraid.v1.ServerMessage.login_result:type_name -> starraid.v1.LoginResult
+	14, // 12: starraid.v1.ServerMessage.self_assign:type_name -> starraid.v1.SelfAssign
+	15, // 13: starraid.v1.ServerMessage.self_update:type_name -> starraid.v1.SelfUpdate
+	16, // 14: starraid.v1.ServerMessage.object_enter:type_name -> starraid.v1.ObjectEnter
+	17, // 15: starraid.v1.ServerMessage.object_update:type_name -> starraid.v1.ObjectUpdate
+	18, // 16: starraid.v1.ServerMessage.object_leave:type_name -> starraid.v1.ObjectLeave
+	19, // 17: starraid.v1.ServerMessage.object_damaged:type_name -> starraid.v1.ObjectDamaged
+	20, // 18: starraid.v1.ServerMessage.object_destroyed:type_name -> starraid.v1.ObjectDestroyed
+	21, // 19: starraid.v1.ServerMessage.self_info:type_name -> starraid.v1.SelfInfo
+	22, // 20: starraid.v1.ServerMessage.scan_result:type_name -> starraid.v1.ScanResult
+	23, // 21: starraid.v1.ServerMessage.galaxy_map:type_name -> starraid.v1.GalaxyMap
+	24, // 22: starraid.v1.ServerMessage.cargo_update:type_name -> starraid.v1.CargoUpdate
+	25, // 23: starraid.v1.ServerMessage.scan_started:type_name -> starraid.v1.ScanStarted
+	26, // 24: starraid.v1.ServerMessage.scan_warning:type_name -> starraid.v1.ScanWarning
+	27, // 25: starraid.v1.ServerMessage.module_catalog:type_name -> starraid.v1.ModuleCatalog
+	28, // 26: starraid.v1.ServerMessage.fitting_result:type_name -> starraid.v1.FittingResult
+	29, // 27: starraid.v1.ServerMessage.fitting_access:type_name -> starraid.v1.FittingAccess
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_starraid_v1_envelope_proto_init() }
@@ -602,6 +719,7 @@ func file_starraid_v1_envelope_proto_init() {
 	file_starraid_v1_combat_proto_init()
 	file_starraid_v1_info_proto_init()
 	file_starraid_v1_map_proto_init()
+	file_starraid_v1_fitting_proto_init()
 	file_starraid_v1_envelope_proto_msgTypes[0].OneofWrappers = []any{
 		(*ClientMessage_Hello)(nil),
 		(*ClientMessage_Login)(nil),
@@ -610,6 +728,9 @@ func file_starraid_v1_envelope_proto_init() {
 		(*ClientMessage_Fire)(nil),
 		(*ClientMessage_Scan)(nil),
 		(*ClientMessage_MapRequest)(nil),
+		(*ClientMessage_ModuleCatalogRequest)(nil),
+		(*ClientMessage_ApplyFitting)(nil),
+		(*ClientMessage_SwitchModule)(nil),
 	}
 	file_starraid_v1_envelope_proto_msgTypes[1].OneofWrappers = []any{
 		(*ServerMessage_VersionResult)(nil),
@@ -627,6 +748,9 @@ func file_starraid_v1_envelope_proto_init() {
 		(*ServerMessage_CargoUpdate)(nil),
 		(*ServerMessage_ScanStarted)(nil),
 		(*ServerMessage_ScanWarning)(nil),
+		(*ServerMessage_ModuleCatalog)(nil),
+		(*ServerMessage_FittingResult)(nil),
+		(*ServerMessage_FittingAccess)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -21,6 +21,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ModuleTier is how good a module is within its kind (docs/modules.md).
+type ModuleTier int32
+
+const (
+	ModuleTier_MODULE_TIER_UNSPECIFIED ModuleTier = 0
+	ModuleTier_MODULE_TIER_COMMON      ModuleTier = 1
+	ModuleTier_MODULE_TIER_ADVANCED    ModuleTier = 2
+	ModuleTier_MODULE_TIER_RARE        ModuleTier = 3
+)
+
+// Enum value maps for ModuleTier.
+var (
+	ModuleTier_name = map[int32]string{
+		0: "MODULE_TIER_UNSPECIFIED",
+		1: "MODULE_TIER_COMMON",
+		2: "MODULE_TIER_ADVANCED",
+		3: "MODULE_TIER_RARE",
+	}
+	ModuleTier_value = map[string]int32{
+		"MODULE_TIER_UNSPECIFIED": 0,
+		"MODULE_TIER_COMMON":      1,
+		"MODULE_TIER_ADVANCED":    2,
+		"MODULE_TIER_RARE":        3,
+	}
+)
+
+func (x ModuleTier) Enum() *ModuleTier {
+	p := new(ModuleTier)
+	*p = x
+	return p
+}
+
+func (x ModuleTier) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ModuleTier) Descriptor() protoreflect.EnumDescriptor {
+	return file_starraid_v1_info_proto_enumTypes[0].Descriptor()
+}
+
+func (ModuleTier) Type() protoreflect.EnumType {
+	return &file_starraid_v1_info_proto_enumTypes[0]
+}
+
+func (x ModuleTier) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ModuleTier.Descriptor instead.
+func (ModuleTier) EnumDescriptor() ([]byte, []int) {
+	return file_starraid_v1_info_proto_rawDescGZIP(), []int{0}
+}
+
 // ScanLevel is the coarse reveal tier a scan is granted — a PLACEHOLDER behind the
 // server's scanReveal helper (the real sensor-vs-jammer formula is the parked TBD,
 // docs/objects.md). FAILED is the zero value, so a default/empty ScanResult reads
@@ -61,11 +114,11 @@ func (x ScanLevel) String() string {
 }
 
 func (ScanLevel) Descriptor() protoreflect.EnumDescriptor {
-	return file_starraid_v1_info_proto_enumTypes[0].Descriptor()
+	return file_starraid_v1_info_proto_enumTypes[1].Descriptor()
 }
 
 func (ScanLevel) Type() protoreflect.EnumType {
-	return &file_starraid_v1_info_proto_enumTypes[0]
+	return &file_starraid_v1_info_proto_enumTypes[1]
 }
 
 func (x ScanLevel) Number() protoreflect.EnumNumber {
@@ -74,17 +127,19 @@ func (x ScanLevel) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ScanLevel.Descriptor instead.
 func (ScanLevel) EnumDescriptor() ([]byte, []int) {
-	return file_starraid_v1_info_proto_rawDescGZIP(), []int{0}
+	return file_starraid_v1_info_proto_rawDescGZIP(), []int{1}
 }
 
 // WeaponInfo describes one fitted, derived turret (combat-resolution inputs).
 type WeaponInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Damage        float64                `protobuf:"fixed64,1,opt,name=damage,proto3" json:"damage,omitempty"`
-	Range         float64                `protobuf:"fixed64,2,opt,name=range,proto3" json:"range,omitempty"`                     // max engagement distance (world units)
-	Cooldown      float64                `protobuf:"fixed64,3,opt,name=cooldown,proto3" json:"cooldown,omitempty"`               // seconds between shots
-	AmmoItem      string                 `protobuf:"bytes,4,opt,name=ammo_item,json=ammoItem,proto3" json:"ammo_item,omitempty"` // cargo item consumed per shot ("" → none)
-	Name          string                 `protobuf:"bytes,5,opt,name=name,proto3" json:"name,omitempty"`                         // display name of the module ("Basic Turret")
+	Range         float64                `protobuf:"fixed64,2,opt,name=range,proto3" json:"range,omitempty"`                              // max engagement distance (world units)
+	Cooldown      float64                `protobuf:"fixed64,3,opt,name=cooldown,proto3" json:"cooldown,omitempty"`                        // seconds between shots
+	AmmoItem      string                 `protobuf:"bytes,4,opt,name=ammo_item,json=ammoItem,proto3" json:"ammo_item,omitempty"`          // cargo item consumed per shot ("" → none)
+	Name          string                 `protobuf:"bytes,5,opt,name=name,proto3" json:"name,omitempty"`                                  // display name of the module ("Cannon")
+	WeaponClass   string                 `protobuf:"bytes,6,opt,name=weapon_class,json=weaponClass,proto3" json:"weapon_class,omitempty"` // "cannon", "laser" or "missile" (docs/modules.md)
+	EnergyPerShot float64                `protobuf:"fixed64,7,opt,name=energy_per_shot,json=energyPerShot,proto3" json:"energy_per_shot,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -154,14 +209,32 @@ func (x *WeaponInfo) GetName() string {
 	return ""
 }
 
+func (x *WeaponInfo) GetWeaponClass() string {
+	if x != nil {
+		return x.WeaponClass
+	}
+	return ""
+}
+
+func (x *WeaponInfo) GetEnergyPerShot() float64 {
+	if x != nil {
+		return x.EnergyPerShot
+	}
+	return 0
+}
+
 // CargoInfo is one cargo stack: an item kind and its quantity.
 type CargoInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Item          string                 `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
-	Quantity      int64                  `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                // display name ("Iron Ore")
-	UnitMass      int64                  `protobuf:"varint,4,opt,name=unit_mass,json=unitMass,proto3" json:"unit_mass,omitempty"`       // per piece
-	UnitVolume    int64                  `protobuf:"varint,5,opt,name=unit_volume,json=unitVolume,proto3" json:"unit_volume,omitempty"` // per piece
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Item       string                 `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
+	Quantity   int64                  `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	Name       string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                // display name ("Iron Ore")
+	UnitMass   int64                  `protobuf:"varint,4,opt,name=unit_mass,json=unitMass,proto3" json:"unit_mass,omitempty"`       // per piece
+	UnitVolume int64                  `protobuf:"varint,5,opt,name=unit_volume,json=unitVolume,proto3" json:"unit_volume,omitempty"` // per piece
+	// "fuel", "resource", "ammunition" or "module". For a spare module, item is its
+	// type_key and tier is set.
+	Category      string     `protobuf:"bytes,6,opt,name=category,proto3" json:"category,omitempty"`
+	Tier          ModuleTier `protobuf:"varint,7,opt,name=tier,proto3,enum=starraid.v1.ModuleTier" json:"tier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -231,10 +304,25 @@ func (x *CargoInfo) GetUnitVolume() int64 {
 	return 0
 }
 
+func (x *CargoInfo) GetCategory() string {
+	if x != nil {
+		return x.Category
+	}
+	return ""
+}
+
+func (x *CargoInfo) GetTier() ModuleTier {
+	if x != nil {
+		return x.Tier
+	}
+	return ModuleTier_MODULE_TIER_UNSPECIFIED
+}
+
 // ModuleEffect is one thing a module does, as a key and a number, so new module
 // kinds need no schema change. Keys: "power_output", "power_draw",
 // "shield_capacity", "shield_recharge", "thrust", "scanner", "jammer", "damage",
-// "range", "cooldown". Receivers must accept unknown keys.
+// "range", "cooldown", "decoy", "armour", "energy_capacity", "energy_per_shot",
+// "cargo_volume", "scan_reach" (factor for manual scans). Receivers must accept unknown keys.
 type ModuleEffect struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
@@ -296,8 +384,10 @@ type ModuleInfo struct {
 	SlotIndex     uint32                 `protobuf:"varint,4,opt,name=slot_index,json=slotIndex,proto3" json:"slot_index,omitempty"`
 	SizeClass     string                 `protobuf:"bytes,5,opt,name=size_class,json=sizeClass,proto3" json:"size_class,omitempty"`
 	Mass          int64                  `protobuf:"varint,6,opt,name=mass,proto3" json:"mass,omitempty"`
-	Running       bool                   `protobuf:"varint,7,opt,name=running,proto3" json:"running,omitempty"` // false = shut down for lack of power (docs/power.md)
+	Running       bool                   `protobuf:"varint,7,opt,name=running,proto3" json:"running,omitempty"` // false = switched off, or shut down for lack of power
 	Effects       []*ModuleEffect        `protobuf:"bytes,8,rep,name=effects,proto3" json:"effects,omitempty"`
+	Tier          ModuleTier             `protobuf:"varint,9,opt,name=tier,proto3,enum=starraid.v1.ModuleTier" json:"tier,omitempty"`
+	Enabled       bool                   `protobuf:"varint,10,opt,name=enabled,proto3" json:"enabled,omitempty"` // the player's switch; only for the own ship
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -386,6 +476,20 @@ func (x *ModuleInfo) GetEffects() []*ModuleEffect {
 		return x.Effects
 	}
 	return nil
+}
+
+func (x *ModuleInfo) GetTier() ModuleTier {
+	if x != nil {
+		return x.Tier
+	}
+	return ModuleTier_MODULE_TIER_UNSPECIFIED
+}
+
+func (x *ModuleInfo) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
 }
 
 // SlotInfo is a group of equal slots the hull offers, fitted or not. Empty slots
@@ -537,9 +641,11 @@ type SelfInfo struct {
 	CargoUsedVolume     int64         `protobuf:"varint,15,opt,name=cargo_used_volume,json=cargoUsedVolume,proto3" json:"cargo_used_volume,omitempty"`
 	CargoCapacityVolume int64         `protobuf:"varint,16,opt,name=cargo_capacity_volume,json=cargoCapacityVolume,proto3" json:"cargo_capacity_volume,omitempty"`
 	// At which distance the ship detects a normal-sized one without a jammer.
-	SensorRange   float64 `protobuf:"fixed64,17,opt,name=sensor_range,json=sensorRange,proto3" json:"sensor_range,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SensorRange    float64 `protobuf:"fixed64,17,opt,name=sensor_range,json=sensorRange,proto3" json:"sensor_range,omitempty"`
+	Armour         float64 `protobuf:"fixed64,18,opt,name=armour,proto3" json:"armour,omitempty"` // of all plates, undamaged
+	EnergyCapacity float64 `protobuf:"fixed64,19,opt,name=energy_capacity,json=energyCapacity,proto3" json:"energy_capacity,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SelfInfo) Reset() {
@@ -687,6 +793,20 @@ func (x *SelfInfo) GetCargoCapacityVolume() int64 {
 func (x *SelfInfo) GetSensorRange() float64 {
 	if x != nil {
 		return x.SensorRange
+	}
+	return 0
+}
+
+func (x *SelfInfo) GetArmour() float64 {
+	if x != nil {
+		return x.Armour
+	}
+	return 0
+}
+
+func (x *SelfInfo) GetEnergyCapacity() float64 {
+	if x != nil {
+		return x.EnergyCapacity
 	}
 	return 0
 }
@@ -914,24 +1034,28 @@ var File_starraid_v1_info_proto protoreflect.FileDescriptor
 
 const file_starraid_v1_info_proto_rawDesc = "" +
 	"\n" +
-	"\x16starraid/v1/info.proto\x12\vstarraid.v1\x1a\x18starraid/v1/common.proto\"\x87\x01\n" +
+	"\x16starraid/v1/info.proto\x12\vstarraid.v1\x1a\x18starraid/v1/common.proto\"\xd2\x01\n" +
 	"\n" +
 	"WeaponInfo\x12\x16\n" +
 	"\x06damage\x18\x01 \x01(\x01R\x06damage\x12\x14\n" +
 	"\x05range\x18\x02 \x01(\x01R\x05range\x12\x1a\n" +
 	"\bcooldown\x18\x03 \x01(\x01R\bcooldown\x12\x1b\n" +
 	"\tammo_item\x18\x04 \x01(\tR\bammoItem\x12\x12\n" +
-	"\x04name\x18\x05 \x01(\tR\x04name\"\x8d\x01\n" +
+	"\x04name\x18\x05 \x01(\tR\x04name\x12!\n" +
+	"\fweapon_class\x18\x06 \x01(\tR\vweaponClass\x12&\n" +
+	"\x0fenergy_per_shot\x18\a \x01(\x01R\renergyPerShot\"\xd6\x01\n" +
 	"\tCargoInfo\x12\x12\n" +
 	"\x04item\x18\x01 \x01(\tR\x04item\x12\x1a\n" +
 	"\bquantity\x18\x02 \x01(\x03R\bquantity\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1b\n" +
 	"\tunit_mass\x18\x04 \x01(\x03R\bunitMass\x12\x1f\n" +
 	"\vunit_volume\x18\x05 \x01(\x03R\n" +
-	"unitVolume\"6\n" +
+	"unitVolume\x12\x1a\n" +
+	"\bcategory\x18\x06 \x01(\tR\bcategory\x12+\n" +
+	"\x04tier\x18\a \x01(\x0e2\x17.starraid.v1.ModuleTierR\x04tier\"6\n" +
 	"\fModuleEffect\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x01R\x05value\"\xf9\x01\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value\"\xc0\x02\n" +
 	"\n" +
 	"ModuleInfo\x12\x19\n" +
 	"\btype_key\x18\x01 \x01(\tR\atypeKey\x12\x12\n" +
@@ -943,7 +1067,10 @@ const file_starraid_v1_info_proto_rawDesc = "" +
 	"size_class\x18\x05 \x01(\tR\tsizeClass\x12\x12\n" +
 	"\x04mass\x18\x06 \x01(\x03R\x04mass\x12\x18\n" +
 	"\arunning\x18\a \x01(\bR\arunning\x123\n" +
-	"\aeffects\x18\b \x03(\v2\x19.starraid.v1.ModuleEffectR\aeffects\"S\n" +
+	"\aeffects\x18\b \x03(\v2\x19.starraid.v1.ModuleEffectR\aeffects\x12+\n" +
+	"\x04tier\x18\t \x01(\x0e2\x17.starraid.v1.ModuleTierR\x04tier\x12\x18\n" +
+	"\aenabled\x18\n" +
+	" \x01(\bR\aenabled\"S\n" +
 	"\bSlotInfo\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1d\n" +
 	"\n" +
@@ -953,7 +1080,7 @@ const file_starraid_v1_info_proto_rawDesc = "" +
 	"\x05cargo\x18\x01 \x03(\v2\x16.starraid.v1.CargoInfoR\x05cargo\x12\x1f\n" +
 	"\vused_volume\x18\x02 \x01(\x03R\n" +
 	"usedVolume\x12'\n" +
-	"\x0fcapacity_volume\x18\x03 \x01(\x03R\x0ecapacityVolume\"\xfc\x04\n" +
+	"\x0fcapacity_volume\x18\x03 \x01(\x03R\x0ecapacityVolume\"\xbd\x05\n" +
 	"\bSelfInfo\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
 	"\btype_key\x18\x02 \x01(\tR\atypeKey\x12\x12\n" +
@@ -973,7 +1100,9 @@ const file_starraid_v1_info_proto_rawDesc = "" +
 	"\x05slots\x18\x0e \x03(\v2\x15.starraid.v1.SlotInfoR\x05slots\x12*\n" +
 	"\x11cargo_used_volume\x18\x0f \x01(\x03R\x0fcargoUsedVolume\x122\n" +
 	"\x15cargo_capacity_volume\x18\x10 \x01(\x03R\x13cargoCapacityVolume\x12!\n" +
-	"\fsensor_range\x18\x11 \x01(\x01R\vsensorRange\"#\n" +
+	"\fsensor_range\x18\x11 \x01(\x01R\vsensorRange\x12\x16\n" +
+	"\x06armour\x18\x12 \x01(\x01R\x06armour\x12'\n" +
+	"\x0fenergy_capacity\x18\x13 \x01(\x01R\x0eenergyCapacity\"#\n" +
 	"\x04Scan\x12\x1b\n" +
 	"\ttarget_id\x18\x01 \x01(\x04R\btargetId\"\xb2\x01\n" +
 	"\n" +
@@ -987,7 +1116,13 @@ const file_starraid_v1_info_proto_rawDesc = "" +
 	"\vduration_ms\x18\x02 \x01(\rR\n" +
 	"durationMs\"*\n" +
 	"\vScanWarning\x12\x1b\n" +
-	"\tobject_id\x18\x01 \x01(\x04R\bobjectId*h\n" +
+	"\tobject_id\x18\x01 \x01(\x04R\bobjectId*q\n" +
+	"\n" +
+	"ModuleTier\x12\x1b\n" +
+	"\x17MODULE_TIER_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12MODULE_TIER_COMMON\x10\x01\x12\x18\n" +
+	"\x14MODULE_TIER_ADVANCED\x10\x02\x12\x14\n" +
+	"\x10MODULE_TIER_RARE\x10\x03*h\n" +
 	"\tScanLevel\x12\x15\n" +
 	"\x11SCAN_LEVEL_FAILED\x10\x00\x12\x19\n" +
 	"\x15SCAN_LEVEL_SILHOUETTE\x10\x01\x12\x14\n" +
@@ -1006,38 +1141,41 @@ func file_starraid_v1_info_proto_rawDescGZIP() []byte {
 	return file_starraid_v1_info_proto_rawDescData
 }
 
-var file_starraid_v1_info_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_starraid_v1_info_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_starraid_v1_info_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_starraid_v1_info_proto_goTypes = []any{
-	(ScanLevel)(0),       // 0: starraid.v1.ScanLevel
-	(*WeaponInfo)(nil),   // 1: starraid.v1.WeaponInfo
-	(*CargoInfo)(nil),    // 2: starraid.v1.CargoInfo
-	(*ModuleEffect)(nil), // 3: starraid.v1.ModuleEffect
-	(*ModuleInfo)(nil),   // 4: starraid.v1.ModuleInfo
-	(*SlotInfo)(nil),     // 5: starraid.v1.SlotInfo
-	(*CargoUpdate)(nil),  // 6: starraid.v1.CargoUpdate
-	(*SelfInfo)(nil),     // 7: starraid.v1.SelfInfo
-	(*Scan)(nil),         // 8: starraid.v1.Scan
-	(*ScanResult)(nil),   // 9: starraid.v1.ScanResult
-	(*ScanStarted)(nil),  // 10: starraid.v1.ScanStarted
-	(*ScanWarning)(nil),  // 11: starraid.v1.ScanWarning
-	(*CombatStats)(nil),  // 12: starraid.v1.CombatStats
+	(ModuleTier)(0),      // 0: starraid.v1.ModuleTier
+	(ScanLevel)(0),       // 1: starraid.v1.ScanLevel
+	(*WeaponInfo)(nil),   // 2: starraid.v1.WeaponInfo
+	(*CargoInfo)(nil),    // 3: starraid.v1.CargoInfo
+	(*ModuleEffect)(nil), // 4: starraid.v1.ModuleEffect
+	(*ModuleInfo)(nil),   // 5: starraid.v1.ModuleInfo
+	(*SlotInfo)(nil),     // 6: starraid.v1.SlotInfo
+	(*CargoUpdate)(nil),  // 7: starraid.v1.CargoUpdate
+	(*SelfInfo)(nil),     // 8: starraid.v1.SelfInfo
+	(*Scan)(nil),         // 9: starraid.v1.Scan
+	(*ScanResult)(nil),   // 10: starraid.v1.ScanResult
+	(*ScanStarted)(nil),  // 11: starraid.v1.ScanStarted
+	(*ScanWarning)(nil),  // 12: starraid.v1.ScanWarning
+	(*CombatStats)(nil),  // 13: starraid.v1.CombatStats
 }
 var file_starraid_v1_info_proto_depIdxs = []int32{
-	3,  // 0: starraid.v1.ModuleInfo.effects:type_name -> starraid.v1.ModuleEffect
-	2,  // 1: starraid.v1.CargoUpdate.cargo:type_name -> starraid.v1.CargoInfo
-	1,  // 2: starraid.v1.SelfInfo.weapons:type_name -> starraid.v1.WeaponInfo
-	2,  // 3: starraid.v1.SelfInfo.cargo:type_name -> starraid.v1.CargoInfo
-	4,  // 4: starraid.v1.SelfInfo.modules:type_name -> starraid.v1.ModuleInfo
-	5,  // 5: starraid.v1.SelfInfo.slots:type_name -> starraid.v1.SlotInfo
-	0,  // 6: starraid.v1.ScanResult.level:type_name -> starraid.v1.ScanLevel
-	7,  // 7: starraid.v1.ScanResult.info:type_name -> starraid.v1.SelfInfo
-	12, // 8: starraid.v1.ScanResult.stats:type_name -> starraid.v1.CombatStats
-	9,  // [9:9] is the sub-list for method output_type
-	9,  // [9:9] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	0,  // 0: starraid.v1.CargoInfo.tier:type_name -> starraid.v1.ModuleTier
+	4,  // 1: starraid.v1.ModuleInfo.effects:type_name -> starraid.v1.ModuleEffect
+	0,  // 2: starraid.v1.ModuleInfo.tier:type_name -> starraid.v1.ModuleTier
+	3,  // 3: starraid.v1.CargoUpdate.cargo:type_name -> starraid.v1.CargoInfo
+	2,  // 4: starraid.v1.SelfInfo.weapons:type_name -> starraid.v1.WeaponInfo
+	3,  // 5: starraid.v1.SelfInfo.cargo:type_name -> starraid.v1.CargoInfo
+	5,  // 6: starraid.v1.SelfInfo.modules:type_name -> starraid.v1.ModuleInfo
+	6,  // 7: starraid.v1.SelfInfo.slots:type_name -> starraid.v1.SlotInfo
+	1,  // 8: starraid.v1.ScanResult.level:type_name -> starraid.v1.ScanLevel
+	8,  // 9: starraid.v1.ScanResult.info:type_name -> starraid.v1.SelfInfo
+	13, // 10: starraid.v1.ScanResult.stats:type_name -> starraid.v1.CombatStats
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_starraid_v1_info_proto_init() }
@@ -1051,7 +1189,7 @@ func file_starraid_v1_info_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_starraid_v1_info_proto_rawDesc), len(file_starraid_v1_info_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
